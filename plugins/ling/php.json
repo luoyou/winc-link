@@ -1,0 +1,17 @@
+{
+  "Ling PHP Class": {
+    "prefix": ["phpclass", "<?php"],
+    "body": [
+      "<?php",
+      "declare(strict_types=1);",
+      "",
+      "namespace ${1:App};",
+      "",
+      "final class ${TM_FILENAME_BASE}",
+      "{",
+      "\t$0",
+      "}"
+    ],
+    "description": "插入 PHP 类，Tab 确认命名空间"
+  }
+}

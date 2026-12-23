@@ -1,0 +1,583 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "declarative",
+  "id": "luoyou.ling",
+  "name": "Ling 令",
+  "version": "1.1.0",
+  "winc": ">=0.3.1030",
+  "license": "Apache-2.0",
+  "description": "复制代码引用和相对路径，跳到空括号，智能补符号，PHP 类与 Git 快捷操作。",
+  "permissions": [
+    {
+      "kind": "process",
+      "command": "${plugin:dir}/winc-link.exe"
+    }
+  ],
+  "contributes": {
+    "inputs": [
+      {
+        "key": "message",
+        "title": "提交信息",
+        "type": "text",
+        "required": false,
+        "remember": false,
+        "placeholder": "输入内容，或留空并选择下方的提交信息"
+      },
+      {
+        "key": "recent",
+        "title": "常用与最近提交",
+        "type": "choice",
+        "default": "manual",
+        "options": [
+          "manual",
+          "线上调试"
+        ],
+        "optionLabels": [
+          "使用上方输入",
+          "线上调试"
+        ],
+        "remember": false,
+        "discover": {
+          "command": {
+            "command": "${plugin:dir}/winc-link.exe",
+            "shell": false,
+            "args": [
+              "history",
+              "${project:root}"
+            ]
+          }
+        }
+      }
+    ],
+    "commands": [
+      {
+        "id": "tree",
+        "title": "令 · 复制文件树选中路径（Windows）",
+        "command": "${plugin:dir}/winc-link.exe",
+        "args": [
+          "tree",
+          "${project:root}"
+        ],
+        "shell": false,
+        "in": "background",
+        "when": {
+          "remote": false
+        },
+        "output": "clipboard",
+        "platforms": [
+          "windows"
+        ]
+      },
+      {
+        "id": "paths",
+        "title": "令 · 复制所选相对路径",
+        "command": "${plugin:dir}/winc-link.exe",
+        "args": [
+          "paths",
+          "${project:root}",
+          "${files:paths}"
+        ],
+        "shell": false,
+        "in": "background",
+        "when": {
+          "remote": false
+        },
+        "output": "clipboard"
+      },
+      {
+        "id": "next",
+        "title": "令 · 跳到下一个空引号或括号",
+        "command": "${plugin:dir}/winc-link.exe",
+        "args": [
+          "next",
+          "${file:path}",
+          "${file:line}",
+          "${file:column}"
+        ],
+        "shell": false,
+        "in": "background",
+        "when": {
+          "remote": false
+        },
+        "stdin": "document",
+        "output": {
+          "to": "notify",
+          "title": false
+        }
+      },
+      {
+        "id": "definition",
+        "title": "令 · 跳到 PHP 类文件",
+        "command": "${plugin:dir}/winc-link.exe",
+        "args": [
+          "definition",
+          "${project:root}",
+          "${file:path}",
+          "${file:line}",
+          "${file:column}"
+        ],
+        "shell": false,
+        "in": "background",
+        "when": {
+          "remote": false,
+          "languages": [
+            "php"
+          ]
+        },
+        "stdin": "document"
+      },
+      {
+        "id": "class",
+        "title": "令 · 生成 PHP 类",
+        "command": "${plugin:dir}/winc-link.exe",
+        "args": [
+          "class",
+          "${project:root}",
+          "${file:path}"
+        ],
+        "shell": false,
+        "in": "background",
+        "when": {
+          "remote": false,
+          "languages": [
+            "php"
+          ]
+        },
+        "stdin": "document",
+        "output": "replaceDocument"
+      },
+      {
+        "id": "lsp-config",
+        "title": "令 · 复制可选 PHP 语言服务器配置",
+        "command": "${plugin:dir}/winc-link.exe",
+        "args": [
+          "lsp-config"
+        ],
+        "shell": false,
+        "in": "background",
+        "when": {
+          "remote": false
+        },
+        "output": "clipboard"
+      },
+      {
+        "id": "history",
+        "title": "令 · 查看最近提交信息",
+        "command": "${plugin:dir}/winc-link.exe",
+        "args": [
+          "history",
+          "${project:root}"
+        ],
+        "shell": false,
+        "in": "background",
+        "when": {
+          "remote": false
+        },
+        "output": "popup"
+      },
+      {
+        "id": "commit",
+        "title": "令 · 提交全部并推送",
+        "command": "${plugin:dir}/winc-link.exe",
+        "args": [
+          "commit",
+          "${project:root}",
+          "${input:message}",
+          "${input:recent}"
+        ],
+        "shell": false,
+        "in": "background",
+        "when": {
+          "remote": false
+        },
+        "confirm": "将暂存当前项目的所有更改（含未跟踪文件），提交并推送到上游。继续吗？"
+      },
+      {
+        "id": "paren",
+        "title": "令 · 补全 )",
+        "command": "${plugin:dir}/winc-link.exe",
+        "args": [
+          "paren",
+          "${file:path}",
+          "${file:line}",
+          "${file:column}"
+        ],
+        "shell": false,
+        "in": "background",
+        "when": {
+          "remote": false
+        },
+        "stdin": "document",
+        "output": "replaceDocument"
+      },
+      {
+        "id": "square",
+        "title": "令 · 补全 ]",
+        "command": "${plugin:dir}/winc-link.exe",
+        "args": [
+          "square",
+          "${file:path}",
+          "${file:line}",
+          "${file:column}"
+        ],
+        "shell": false,
+        "in": "background",
+        "when": {
+          "remote": false
+        },
+        "stdin": "document",
+        "output": "replaceDocument"
+      },
+      {
+        "id": "brace",
+        "title": "令 · 补全 }",
+        "command": "${plugin:dir}/winc-link.exe",
+        "args": [
+          "brace",
+          "${file:path}",
+          "${file:line}",
+          "${file:column}"
+        ],
+        "shell": false,
+        "in": "background",
+        "when": {
+          "remote": false
+        },
+        "stdin": "document",
+        "output": "replaceDocument"
+      }
+    ],
+    "keybindings": [
+      {
+        "key": "alt+l",
+        "steps": [
+          {
+            "command": "copyReference"
+          }
+        ],
+        "when": {
+          "platforms": [
+            "windows",
+            "macos",
+            "linux"
+          ]
+        }
+      },
+      {
+        "key": "alt+l",
+        "command": "luoyou.ling.tree",
+        "when": {
+          "remote": false
+        },
+        "platforms": [
+          "windows"
+        ]
+      },
+      {
+        "key": "alt+l",
+        "command": "copyRelativePath",
+        "when": {
+          "remote": true
+        }
+      },
+      {
+        "key": "alt+i",
+        "command": "luoyou.ling.next"
+      },
+      {
+        "key": "alt+q alt+e",
+        "command": "revealActiveInTree"
+      },
+      {
+        "key": "alt+g alt+p",
+        "command": "gitPull"
+      },
+      {
+        "key": "alt+g alt+m",
+        "command": "gitGenerateCommitMessage"
+      },
+      {
+        "key": "alt+g alt+c",
+        "command": "luoyou.ling.commit"
+      },
+      {
+        "key": "alt+g alt+h",
+        "command": "luoyou.ling.history"
+      },
+      {
+        "key": "alt+q alt+d",
+        "command": "luoyou.ling.definition",
+        "language": "php"
+      },
+      {
+        "key": "alt+q alt+c",
+        "command": "luoyou.ling.class",
+        "language": "php"
+      },
+      {
+        "key": "alt+;",
+        "steps": [
+          {
+            "command": "cursorLineEnd"
+          },
+          {
+            "snippet": "${TM_CURRENT_LINE/^(.*\\S.*)?[ \\t]*$/${1:?:;}/}"
+          },
+          {
+            "command": "expandSelection"
+          },
+          {
+            "snippet": "${TM_SELECTED_TEXT/^(.*?)(?:;)?([ \\t]*)$/$1/};$0${TM_SELECTED_TEXT/^(.*?)(?:;)?([ \\t]*)$/$2/}"
+          }
+        ]
+      },
+      {
+        "key": "ctrl+alt+;",
+        "steps": [
+          {
+            "command": "cursorLineEnd"
+          },
+          {
+            "snippet": "${TM_CURRENT_LINE/^(.*\\S.*)?[ \\t]*$/${1:?:;}/}"
+          },
+          {
+            "command": "expandSelection"
+          },
+          {
+            "snippet": "${TM_SELECTED_TEXT/^(.*?)(?:;)?([ \\t]*)$/$1/}$0;${TM_SELECTED_TEXT/^(.*?)(?:;)?([ \\t]*)$/$2/}"
+          }
+        ]
+      },
+      {
+        "key": "alt+,",
+        "steps": [
+          {
+            "command": "cursorLineEnd"
+          },
+          {
+            "snippet": "${TM_CURRENT_LINE/^(.*\\S.*)?[ \\t]*$/${1:?:,}/}"
+          },
+          {
+            "command": "expandSelection"
+          },
+          {
+            "snippet": "${TM_SELECTED_TEXT/^(.*?)(?:,)?([ \\t]*;?[ \\t]*)$/$1/},$0${TM_SELECTED_TEXT/^(.*?)(?:,)?([ \\t]*;?[ \\t]*)$/$2/}"
+          }
+        ]
+      },
+      {
+        "key": "ctrl+alt+,",
+        "steps": [
+          {
+            "command": "cursorLineEnd"
+          },
+          {
+            "snippet": "${TM_CURRENT_LINE/^(.*\\S.*)?[ \\t]*$/${1:?:,}/}"
+          },
+          {
+            "command": "expandSelection"
+          },
+          {
+            "snippet": "${TM_SELECTED_TEXT/^(.*?)(?:,)?([ \\t]*;?[ \\t]*)$/$1/}$0,${TM_SELECTED_TEXT/^(.*?)(?:,)?([ \\t]*;?[ \\t]*)$/$2/}"
+          }
+        ]
+      },
+      {
+        "key": "alt+shift+;",
+        "steps": [
+          {
+            "command": "cursorLineEnd"
+          },
+          {
+            "snippet": "${TM_CURRENT_LINE/^(.*\\S.*)?[ \\t]*$/${1:?::}/}"
+          },
+          {
+            "command": "expandSelection"
+          },
+          {
+            "snippet": "${TM_SELECTED_TEXT/^(.*?)(?::)?([ \\t]*[,;{}]?[ \\t]*)$/$1/}:$0${TM_SELECTED_TEXT/^(.*?)(?::)?([ \\t]*[,;{}]?[ \\t]*)$/$2/}"
+          }
+        ]
+      },
+      {
+        "key": "alt+shift+/",
+        "steps": [
+          {
+            "command": "cursorLineEnd"
+          },
+          {
+            "snippet": "${TM_CURRENT_LINE/^(.*\\S.*)?[ \\t]*$/${1:?:?}/}"
+          },
+          {
+            "command": "expandSelection"
+          },
+          {
+            "snippet": "${TM_SELECTED_TEXT/^(.*?)(?:\\?)?([ \\t]*[,;{}]?[ \\t]*)$/$1/}?$0${TM_SELECTED_TEXT/^(.*?)(?:\\?)?([ \\t]*[,;{}]?[ \\t]*)$/$2/}"
+          }
+        ]
+      },
+      {
+        "key": "alt+=",
+        "steps": [
+          {
+            "command": "cursorLineEnd"
+          },
+          {
+            "snippet": "${TM_CURRENT_LINE/^(.*\\S.*)?[ \\t]*$/${1:?: = }/}"
+          },
+          {
+            "command": "expandSelection"
+          },
+          {
+            "snippet": "${TM_SELECTED_TEXT/^(.*?)(?:[ \\t]*=[ \\t]*)?([ \\t]*;?[ \\t]*)$/$1/} = $0${TM_SELECTED_TEXT/^(.*?)(?:[ \\t]*=[ \\t]*)?([ \\t]*;?[ \\t]*)$/$2/}"
+          }
+        ]
+      },
+      {
+        "key": "alt+shift+.",
+        "steps": [
+          {
+            "command": "cursorLineEnd"
+          },
+          {
+            "snippet": "${TM_CURRENT_LINE/^(.*\\S.*)?[ \\t]*$/${1:?: => }/}"
+          },
+          {
+            "command": "expandSelection"
+          },
+          {
+            "snippet": "${TM_SELECTED_TEXT/^(.*?)(?:[ \\t]*=>[ \\t]*)?([ \\t]*[,;{}]?[ \\t]*)$/$1/} => $0${TM_SELECTED_TEXT/^(.*?)(?:[ \\t]*=>[ \\t]*)?([ \\t]*[,;{}]?[ \\t]*)$/$2/}"
+          }
+        ]
+      },
+      {
+        "key": "alt+.",
+        "steps": [
+          {
+            "command": "cursorLineEnd"
+          },
+          {
+            "snippet": "${TM_CURRENT_LINE/^(.*\\S.*)?[ \\t]*$/${1:?:->}/}"
+          },
+          {
+            "command": "expandSelection"
+          },
+          {
+            "snippet": "${TM_SELECTED_TEXT/^(.*?)(?:\\->)?([ \\t]*['\"]?[ \\t]*[,;]?[ \\t]*)$/$1/}->$0${TM_SELECTED_TEXT/^(.*?)(?:\\->)?([ \\t]*['\"]?[ \\t]*[,;]?[ \\t]*)$/$2/}"
+          }
+        ],
+        "when": {
+          "languages": [
+            "php"
+          ]
+        }
+      },
+      {
+        "key": "alt+.",
+        "steps": [
+          {
+            "command": "cursorLineEnd"
+          },
+          {
+            "snippet": "${TM_CURRENT_LINE/^(.*\\S.*)?[ \\t]*$/${1:?:.}/}"
+          },
+          {
+            "command": "expandSelection"
+          },
+          {
+            "snippet": "${TM_SELECTED_TEXT/^(.*?)(?:\\.)?([ \\t]*;?[ \\t]*)$/$1/}.$0${TM_SELECTED_TEXT/^(.*?)(?:\\.)?([ \\t]*;?[ \\t]*)$/$2/}"
+          }
+        ],
+        "when": {
+          "platforms": [
+            "windows",
+            "macos",
+            "linux"
+          ]
+        }
+      },
+      {
+        "key": "alt+shift+[",
+        "steps": [
+          {
+            "command": "cursorLineEnd"
+          },
+          {
+            "snippet": "${TM_CURRENT_LINE/^(.*\\S.*)?[ \\t]*$/${1:?:{\\}}/}"
+          },
+          {
+            "command": "expandSelection"
+          },
+          {
+            "snippet": "${TM_SELECTED_TEXT/^(.*?)(?:\\{\\})?([ \\t]*;?[ \\t]*)$/$1/}{$0\\}${TM_SELECTED_TEXT/^(.*?)(?:\\{\\})?([ \\t]*;?[ \\t]*)$/$2/}"
+          }
+        ]
+      },
+      {
+        "key": "alt+[",
+        "steps": [
+          {
+            "command": "cursorLineEnd"
+          },
+          {
+            "snippet": "${TM_CURRENT_LINE/^(.*\\S.*)?[ \\t]*$/${1:?:[]}/}"
+          },
+          {
+            "command": "expandSelection"
+          },
+          {
+            "snippet": "${TM_SELECTED_TEXT/^(.*?)(?:\\[\\])?([ \\t]*[{}]?[ \\t]*;?[ \\t]*)$/$1/}[$0]${TM_SELECTED_TEXT/^(.*?)(?:\\[\\])?([ \\t]*[{}]?[ \\t]*;?[ \\t]*)$/$2/}"
+          }
+        ]
+      },
+      {
+        "key": "alt+shift+9",
+        "steps": [
+          {
+            "command": "cursorLineEnd"
+          },
+          {
+            "snippet": "${TM_CURRENT_LINE/^(.*\\S.*)?[ \\t]*$/${1:?:()}/}"
+          },
+          {
+            "command": "expandSelection"
+          },
+          {
+            "snippet": "${TM_SELECTED_TEXT/^(.*?)(?:\\(\\))?([ \\t]*[{}]?[ \\t]*;?[ \\t]*)$/$1/}($0)${TM_SELECTED_TEXT/^(.*?)(?:\\(\\))?([ \\t]*[{}]?[ \\t]*;?[ \\t]*)$/$2/}"
+          }
+        ]
+      },
+      {
+        "key": "alt+shift+0",
+        "command": "luoyou.ling.paren"
+      },
+      {
+        "key": "alt+]",
+        "command": "luoyou.ling.square"
+      },
+      {
+        "key": "alt+shift+]",
+        "command": "luoyou.ling.brace"
+      }
+    ],
+    "menus": [
+      {
+        "where": [
+          "file",
+          "folder"
+        ],
+        "command": "luoyou.ling.paths"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "php",
+        "path": "php.json"
+      }
+    ]
+  },
+  "platforms": [
+    "windows"
+  ]
+}
