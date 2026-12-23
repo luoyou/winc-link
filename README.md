@@ -6,6 +6,8 @@
 
 ## 安装
 
+**v1.1.0**　[Windows x64](https://github.com/luoyou/winc-link/releases/download/v1.1.0/luoyou.ling-1.1.0-windows-x86_64.zip) · [Linux x64](https://github.com/luoyou/winc-link/releases/download/v1.1.0/luoyou.ling-1.1.0-linux-x86_64.zip) · [SHA-256](https://github.com/luoyou/winc-link/releases/download/v1.1.0/SHA256SUMS)
+
 1. 使用 Winc 0.3.1030 或更新版本。下载与你的操作系统和处理器对应的 Release ZIP，保留压缩包原样。
 2. 打开「设置 → 插件」，选择从 ZIP 安装，启用 Ling，允许启动随包的 Rust 程序。
 3. 打开项目文件夹试用 Alt+L。Windows x64 也可以直接从 `plugins/ling` 文件夹安装。
