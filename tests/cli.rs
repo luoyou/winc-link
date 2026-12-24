@@ -22,14 +22,63 @@ fn shipped_commands_and_permissions_match() {
     assert_eq!(copy[0]["steps"][0]["command"], "copyReference");
     assert_eq!(copy[1]["command"], "luoyou.ling.tree");
     assert_ne!(copy[0]["when"], copy[1]["when"]);
+    assert!(
+        keys.iter()
+            .any(|k| k["key"] == "alt+shift+l" && k["command"] == "luoyou.ling.markdown")
+    );
     for cmd in plugin["contributes"]["commands"].as_array().unwrap() {
         assert_eq!(&cmd["command"], exe);
         assert_eq!(cmd["shell"], false);
         assert_eq!(cmd["id"], cmd["args"][0]);
+        if cmd["id"] == "markdown" {
+            assert_eq!(cmd["stdin"], "document");
+            assert_eq!(cmd["output"], "clipboard");
+        }
         if cmd["id"] == "commit" {
             assert!(cmd["confirm"].is_string());
         }
     }
+}
+
+#[test]
+fn markdown_uses_editor_text_and_unicode_selection() {
+    let tmp = tempdir().unwrap();
+    let copy = |coords: [&str; 4]| {
+        let mut child = binary()
+            .arg("markdown")
+            .arg(tmp.path())
+            .arg(tmp.path().join("app/示例.php"))
+            .args(coords)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all("😀你好\r\n  echo 1;\r\n```".as_bytes())
+            .unwrap();
+        let out = child.wait_with_output().unwrap();
+        assert!(out.status.success());
+        String::from_utf8(out.stdout).unwrap()
+    };
+    assert_eq!(
+        copy(["2", "4", "2", "4"]),
+        "`app/示例.php:2`\n\n```php\n  echo 1;\n```"
+    );
+    assert_eq!(
+        copy(["1", "2", "1", "3"]),
+        "`app/示例.php:1`\n\n```php\n你\n```"
+    );
+    assert_eq!(
+        copy(["3", "1", "1", "2"]),
+        "`app/示例.php:1-2`\n\n```php\n你好\n  echo 1;\n```"
+    );
+    assert_eq!(
+        copy(["3", "1", "3", "4"]),
+        "`app/示例.php:3`\n\n````php\n```\n````"
+    );
 }
 
 #[test]

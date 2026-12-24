@@ -2,11 +2,13 @@
 
 在编辑器里按 **Alt+L** 复制 `src/main.rs:8`，选中多行时复制 `src/main.rs:8-12`。在 Windows 文件树里选中多个文件，按同一快捷键可复制多条相对路径，每行一条。
 
+Windows 本地 Git 项目中，在 HEAD 与工作区的差异视图里选中代码，按 **Alt+L** 也能复制引用。建议选择有辨识度的代码，方便定位行号。
+
 [下载安装包](https://github.com/luoyou/winc-link/releases/latest) · [完整快捷键和使用说明](plugins/ling/README.md) · [原版 VS Code Ling](https://github.com/luoyou/ling)
 
 ## 安装
 
-**v1.1.0**　[Windows x64](https://github.com/luoyou/winc-link/releases/download/v1.1.0/luoyou.ling-1.1.0-windows-x86_64.zip) · [Linux x64](https://github.com/luoyou/winc-link/releases/download/v1.1.0/luoyou.ling-1.1.0-linux-x86_64.zip) · [SHA-256](https://github.com/luoyou/winc-link/releases/download/v1.1.0/SHA256SUMS)
+**v1.2.0**　[Windows x64](https://github.com/luoyou/winc-link/releases/download/v1.2.0/luoyou.ling-1.2.0-windows-x86_64.zip) · [Linux x64](https://github.com/luoyou/winc-link/releases/download/v1.2.0/luoyou.ling-1.2.0-linux-x86_64.zip) · [SHA-256](https://github.com/luoyou/winc-link/releases/download/v1.2.0/SHA256SUMS)
 
 1. 使用 Winc 0.3.1030 或更新版本。下载与你的操作系统和处理器对应的 Release ZIP，保留压缩包原样。
 2. 打开「设置 → 插件」，选择从 ZIP 安装，启用 Ling，允许启动随包的 Rust 程序。
@@ -19,6 +21,7 @@
 | 按键 | 操作 |
 | --- | --- |
 | Alt+L | 复制代码引用或相对路径 |
+| Alt+Shift+L | 将选中代码或当前行连同路径、行号复制为 Markdown（本地编辑器） |
 | Alt+I | 跳进后面第一对空引号、圆括号、方括号或花括号 |
 | Alt+;、Alt+,、Alt+. | 在行尾补符号，PHP 中用 `->` 代替点号 |
 | Alt+Q Alt+E | 在文件树中定位当前文件 |
@@ -39,7 +42,7 @@ Copy-Item target/release/winc-link.exe plugins/ling/winc-link.exe -Force
 $winc = "C:\Program Files\winc\winc.exe"
 & $winc plugin check plugins/ling | Out-String
 New-Item -ItemType Directory -Force dist | Out-Null
-& $winc plugin pack plugins/ling -o dist/luoyou.ling-1.1.0-windows-x86_64.zip | Out-String
+& $winc plugin pack plugins/ling -o dist/luoyou.ling-1.2.0-windows-x86_64.zip | Out-String
 ```
 
 Linux 和 macOS 安装 jq 和 zip 后运行 `bash scripts/package-unix.sh`，该脚本在临时目录中生成原生程序和对应平台的清单。

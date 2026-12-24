@@ -63,11 +63,23 @@ fn run(args: &[String]) -> Result<String> {
     match (action.as_str(), args) {
         ("--version", []) => Ok(env!("CARGO_PKG_VERSION").into()),
         #[cfg(windows)]
-        ("tree", [root]) => relative_paths(Path::new(root), &windows::selection()?),
+        ("tree", [root]) => match windows::selection()? {
+            windows::Selection::Files(paths) => relative_paths(Path::new(root), &paths),
+            windows::Selection::Text(text) => git::diff_reference(Path::new(root), &text),
+        },
         ("paths", [root, paths @ ..]) => relative_paths(
             Path::new(root),
             &paths.iter().map(PathBuf::from).collect::<Vec<_>>(),
         ),
+        ("markdown", [root, file, r1, c1, r2, c2]) => {
+            let file = Path::new(file);
+            editor::markdown(
+                &document()?,
+                file.strip_prefix(root).unwrap_or(file),
+                (r1.parse()?, c1.parse()?),
+                (r2.parse()?, c2.parse()?),
+            )
+        }
         ("history", [root]) => git::history(Path::new(root)),
         ("commit", [root, message, choice]) => git::commit(Path::new(root), message, choice),
         ("lsp-config", []) => Ok(serde_json::to_string_pretty(&serde_json::json!({

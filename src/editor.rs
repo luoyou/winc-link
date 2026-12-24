@@ -22,6 +22,79 @@ pub fn line(text: &str, row: usize) -> Result<&str> {
     lines(text).nth(row.wrapping_sub(1)).context("行号无效")
 }
 
+fn byte_column(line: &str, column: usize) -> Result<usize> {
+    line.char_indices()
+        .map(|(i, _)| i)
+        .chain([line.len()])
+        .nth(column.wrapping_sub(1))
+        .context("选区列号无效")
+}
+
+pub fn markdown(
+    text: &str,
+    file: &std::path::Path,
+    anchor: (usize, usize),
+    caret: (usize, usize),
+) -> Result<String> {
+    let (first, left) = anchor.min(caret);
+    let (last, right) = anchor.max(caret);
+    let mut rows = lines(text).skip(first.wrapping_sub(1));
+    let start = rows.next().context("选区行号无效")?;
+    let mut code = String::new();
+    if anchor == caret {
+        code.push_str(start);
+    } else if first == last {
+        code.push_str(&start[byte_column(start, left)?..byte_column(start, right)?]);
+    } else {
+        code.push_str(&start[byte_column(start, left)?..]);
+        for row in first + 1..=last {
+            let content = rows.next().context("选区行号无效")?;
+            code.push('\n');
+            if row == last {
+                code.push_str(&content[..byte_column(content, right)?]);
+            } else {
+                code.push_str(content);
+            }
+        }
+    }
+    let end = last - usize::from(last > first && right == 1);
+    let range = if first == end {
+        first.to_string()
+    } else {
+        format!("{first}-{end}")
+    };
+    let path = file
+        .to_string_lossy()
+        .replace(std::path::MAIN_SEPARATOR, "/");
+    let ext = file
+        .extension()
+        .and_then(|s| s.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    let language = match ext.as_str() {
+        "rs" => "rust",
+        "py" => "python",
+        "js" | "mjs" | "cjs" => "javascript",
+        "ts" | "mts" | "cts" => "typescript",
+        "cs" => "csharp",
+        "sh" => "bash",
+        "md" => "markdown",
+        "yml" => "yaml",
+        s if s.bytes().all(|b| b.is_ascii_alphanumeric()) => s,
+        _ => "",
+    };
+    // A fence must be longer than any backtick run inside the snippet.
+    let ticks = |s: &str| s.split(|c| c != '`').map(str::len).max().unwrap_or(0) + 1;
+    let inline = "`".repeat(ticks(&path));
+    let fence = "`".repeat(ticks(&code).max(3));
+    if !code.ends_with('\n') {
+        code.push('\n');
+    }
+    Ok(format!(
+        "{inline}{path}:{range}{inline}\n\n{fence}{language}\n{code}{fence}"
+    ))
+}
+
 fn closing(c: char) -> Option<char> {
     match c {
         '(' => Some(')'),

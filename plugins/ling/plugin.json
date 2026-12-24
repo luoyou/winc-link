@@ -4,7 +4,7 @@
   "type": "declarative",
   "id": "luoyou.ling",
   "name": "Ling 令",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "winc": ">=0.3.1030",
   "license": "Apache-2.0",
   "description": "复制代码引用和相对路径，跳到空括号，智能补符号，PHP 类与 Git 快捷操作。",
@@ -53,7 +53,7 @@
     "commands": [
       {
         "id": "tree",
-        "title": "令 · 复制文件树选中路径（Windows）",
+        "title": "令 · 复制差异引用或文件树路径（Windows）",
         "command": "${plugin:dir}/winc-link.exe",
         "args": [
           "tree",
@@ -83,6 +83,27 @@
         "when": {
           "remote": false
         },
+        "output": "clipboard"
+      },
+      {
+        "id": "markdown",
+        "title": "令 · 复制代码及引用（Markdown）",
+        "command": "${plugin:dir}/winc-link.exe",
+        "args": [
+          "markdown",
+          "${project:root}",
+          "${file:path}",
+          "${selection:startLine}",
+          "${selection:startColumn}",
+          "${selection:endLine}",
+          "${selection:endColumn}"
+        ],
+        "shell": false,
+        "in": "background",
+        "when": {
+          "remote": false
+        },
+        "stdin": "document",
         "output": "clipboard"
       },
       {
@@ -279,6 +300,13 @@
         "command": "copyRelativePath",
         "when": {
           "remote": true
+        }
+      },
+      {
+        "key": "alt+shift+l",
+        "command": "luoyou.ling.markdown",
+        "when": {
+          "remote": false
         }
       },
       {

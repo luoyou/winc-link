@@ -1,6 +1,5 @@
-//! Winc only passes multiple paths to menus. For the Windows shortcut use
-//! the file list produced by the host's own Ctrl+C, never a previous list.
-use anyhow::{Context, Result, bail, ensure};
+//! Outside editable documents Winc can copy either files or diff text.
+use anyhow::{Result, bail, ensure};
 use std::{
     ffi::OsString,
     os::windows::ffi::OsStringExt,
@@ -13,12 +12,14 @@ use windows_sys::Win32::{
     Foundation::{CloseHandle, HANDLE, INVALID_HANDLE_VALUE},
     System::{
         DataExchange::{
-            CloseClipboard, GetClipboardData, GetClipboardSequenceNumber, OpenClipboard,
+            CloseClipboard, GetClipboardData, GetClipboardOwner, GetClipboardSequenceNumber,
+            OpenClipboard,
         },
         Diagnostics::ToolHelp::{
             CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW,
             TH32CS_SNAPPROCESS,
         },
+        Memory::{GlobalLock, GlobalSize, GlobalUnlock},
         Threading::{OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW},
     },
     UI::{
@@ -96,7 +97,12 @@ impl Drop for Clipboard {
     }
 }
 
-fn files() -> Result<Option<Vec<PathBuf>>> {
+pub enum Selection {
+    Files(Vec<PathBuf>),
+    Text(String),
+}
+
+fn read_selection(pid: u32) -> Result<Option<Selection>> {
     // SAFETY: HDROP belongs to the open clipboard and is queried only inside
     // the guard's lifetime. Each buffer includes room for the trailing NUL.
     unsafe {
@@ -104,9 +110,29 @@ fn files() -> Result<Option<Vec<PathBuf>>> {
             return Ok(None);
         }
         let _clipboard = Clipboard;
+        // Shell file drops can be owned by a clipboard broker. As before,
+        // require a fresh sequence and validate paths against the project.
         let drop = GetClipboardData(15); // CF_HDROP
         if drop.is_null() {
-            return Ok(None);
+            let mut owner = 0;
+            GetWindowThreadProcessId(GetClipboardOwner(), &mut owner);
+            if owner != 0 && owner != pid {
+                return Ok(None);
+            }
+            let data = GetClipboardData(13); // CF_UNICODETEXT
+            if data.is_null() {
+                return Ok(None);
+            }
+            let len = GlobalSize(data) / 2;
+            ensure!(len <= 4 * 1024 * 1024, "请缩小选区");
+            let ptr = GlobalLock(data).cast::<u16>();
+            ensure!(!ptr.is_null(), "无法读取复制的代码");
+            // Copy the bounded, NUL-terminated text before releasing the lock.
+            let units = std::slice::from_raw_parts(ptr, len);
+            let end = units.iter().position(|&n| n == 0).unwrap_or(len);
+            let text = String::from_utf16(&units[..end]);
+            GlobalUnlock(data);
+            return Ok(Some(Selection::Text(text?)));
         }
         let count = DragQueryFileW(drop, u32::MAX, null_mut(), 0);
         let mut paths = Vec::new();
@@ -120,11 +146,11 @@ fn files() -> Result<Option<Vec<PathBuf>>> {
             );
             paths.push(PathBuf::from(OsString::from_wide(&buf[..size as usize])));
         }
-        Ok(Some(paths))
+        Ok(Some(Selection::Files(paths)))
     }
 }
 
-pub fn selection() -> Result<Vec<PathBuf>> {
+pub fn selection() -> Result<Selection> {
     let (pid, _) = host()?;
     let hwnd = unsafe { GetForegroundWindow() };
     let focus = || -> Result<()> {
@@ -134,7 +160,7 @@ pub fn selection() -> Result<Vec<PathBuf>> {
             GetWindowThreadProcessId(hwnd, &mut owner);
             ensure!(
                 owner == pid && hwnd == GetForegroundWindow(),
-                "请保持 Winc 文件树在前台"
+                "请保持当前 Winc 窗口在前台"
             );
         }
         Ok(())
@@ -174,10 +200,10 @@ pub fn selection() -> Result<Vec<PathBuf>> {
         sleep(Duration::from_millis(15));
         focus()?;
         if previous != unsafe { GetClipboardSequenceNumber() }
-            && let Some(paths) = files().context("无法读取文件列表")?
+            && let Some(selection) = read_selection(pid)?
         {
-            return Ok(paths);
+            return Ok(selection);
         }
     }
-    bail!("未收到文件列表，请在文件树中选择文件，并确认 Ctrl+C 可复制文件")
+    bail!("请在差异视图中选择代码或在文件树中选择文件，并确认 Ctrl+C 可用")
 }
