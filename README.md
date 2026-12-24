@@ -22,6 +22,8 @@
 | Alt+I | 跳进后面第一对空引号、圆括号、方括号或花括号 |
 | Alt+;、Alt+,、Alt+. | 在行尾补符号，PHP 中用 `->` 代替点号 |
 | Alt+Q Alt+E | 在文件树中定位当前文件 |
+| Alt+Q Alt+. | 在行尾添加 ` => ` |
+| Alt+Q Alt+0 | 补全缺失的右圆括号 |
 | Alt+Q Alt+D、Alt+Q Alt+C | 跳转到 PHP 类或生成 PSR-4 类模板 |
 | Alt+G Alt+H、Alt+G Alt+P | 查看最近提交标题、拉取 |
 | Alt+G Alt+C | 确认后暂存整个仓库的更改、提交并推送，包括未忽略的新文件 |
