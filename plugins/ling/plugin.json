@@ -435,7 +435,7 @@
         ]
       },
       {
-        "key": "alt+shift+.",
+        "key": "alt+q alt+.",
         "steps": [
           {
             "command": "cursorLineEnd"
@@ -549,7 +549,7 @@
         ]
       },
       {
-        "key": "alt+shift+0",
+        "key": "alt+q alt+0",
         "command": "luoyou.ling.paren"
       },
       {

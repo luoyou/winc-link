@@ -18,6 +18,22 @@ jobs:
           persist-credentials: false
       - run: rustup update stable --no-self-update
       - run: cargo +stable test --locked
+      - name: Build and hash Windows x64 helper
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          cargo +stable build --release --locked --bin winc-link
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $hash = (Get-FileHash target/release/winc-link.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "Source: $env:GITHUB_SHA" >> $env:GITHUB_STEP_SUMMARY
+          "    SHA-256: $hash  winc-link.exe" >> $env:GITHUB_STEP_SUMMARY
+          Write-Output "$hash  winc-link.exe"
+      - if: runner.os == 'Windows'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: Windows-x64
+          path: target/release/winc-link.exe
+          if-no-files-found: error
       - if: runner.os != 'Windows'
         run: bash scripts/package-unix.sh
       - if: runner.os != 'Windows'
